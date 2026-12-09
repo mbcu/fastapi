@@ -4,7 +4,7 @@
 დოკუმენტაცია (ავტომატური):  http://127.0.0.1:8000/docs
 """
 
-from fastapi import FastAPI
+from fastapi import FastAPI, HTTPException
 from pydantic import BaseModel
 from api.fit import fit_percent, missing
 
@@ -26,6 +26,7 @@ app = FastAPI()
 
 # ჩემი skills. set-ში `in` ელემენტს პირდაპირ პოულობს (O(1)), ციკლის გარეშე.
 MY_SKILLS = {"python", "typescript", "docker"}
+SKILL_LEVELS = {"python": 1, "typescript": 2, "docker": 2}
 
 
 # Endpoint 1: ფიქსირებული მისამართი, პარამეტრების გარეშე.
@@ -46,6 +47,14 @@ def skills(name: str) -> dict:
     result = name.lower() in MY_SKILLS
     # გასაღებების სახელები კონტრაქტია: frontend ზუსტად "known"-ს ელოდება.
     return {"skill": name, "known": result}
+
+
+@app.get("/skills/{name}/level")
+def get_skill_level(name: str) -> dict:
+    key = name.lower()
+    if key not in SKILL_LEVELS:
+        raise HTTPException(status_code=404, detail=f"Skill not found: {name}")
+    return {"skill": name, "level": SKILL_LEVELS[key]}
 
 
 @app.post("/fit")
