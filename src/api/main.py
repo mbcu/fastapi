@@ -12,6 +12,7 @@ from pydantic import BaseModel
 from api.fit import fit_percent, missing
 from api.skills import get_my_skills
 from api.skills import router as skills_router
+from api.config import Settings, get_settings
 
 
 class Vacancy(BaseModel):
@@ -31,6 +32,11 @@ app = FastAPI()
 
 
 app.include_router(skills_router)
+
+
+@app.get("/info")
+def get_info(settings: Annotated[Settings, Depends(get_settings)]) -> dict:
+    return {"app": settings.app_name, "env": settings.app_env}
 
 
 # Endpoint 1: ფიქსირებული მისამართი, პარამეტრების გარეშე.
