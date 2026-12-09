@@ -5,6 +5,21 @@
 """
 
 from fastapi import FastAPI
+from pydantic import BaseModel
+from api.fit import fit_percent, missing
+
+
+class Vacancy(BaseModel):
+    title: str
+    required: list[str]
+    nice: list[str] = []
+
+
+class FitResult(BaseModel):
+    title: str
+    fit: int
+    missing: list[str] = []
+
 
 # API-ის ობიექტი. NestJS-ში ეს NestFactory.create(AppModule)-ს შეესაბამება.
 app = FastAPI()
@@ -31,6 +46,13 @@ def skills(name: str) -> dict:
     result = name.lower() in MY_SKILLS
     # გასაღებების სახელები კონტრაქტია: frontend ზუსტად "known"-ს ელოდება.
     return {"skill": name, "known": result}
+
+
+@app.post("/fit")
+def fit(vacancy: Vacancy) -> FitResult:
+    result = fit_percent(vacancy.required, vacancy.nice, MY_SKILLS)
+    missed = missing(vacancy.required, vacancy.nice, MY_SKILLS)
+    return FitResult(title=vacancy.title, fit=round(result), missing=missed)
 
 
 # Endpoint 3: query პარამეტრები (?a=2&b=3).
