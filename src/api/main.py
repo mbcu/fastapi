@@ -4,11 +4,13 @@
 დოკუმენტაცია (ავტომატური):  http://127.0.0.1:8000/docs
 """
 
-from fastapi import FastAPI
+from typing import Annotated
+
+from fastapi import Depends, FastAPI
 from pydantic import BaseModel
 
 from api.fit import fit_percent, missing
-from api.skills import MY_SKILLS
+from api.skills import get_my_skills
 from api.skills import router as skills_router
 
 
@@ -40,9 +42,12 @@ def health() -> dict:
 
 
 @app.post("/fit")
-def fit(vacancy: Vacancy) -> FitResult:
-    result = fit_percent(vacancy.required, vacancy.nice, MY_SKILLS)
-    missed = missing(vacancy.required, vacancy.nice, MY_SKILLS)
+def fit(
+    vacancy: Vacancy,
+    my_skills: Annotated[set[str], Depends(get_my_skills)],
+) -> FitResult:
+    result = fit_percent(vacancy.required, vacancy.nice, my_skills)
+    missed = missing(vacancy.required, vacancy.nice, my_skills)
     return FitResult(title=vacancy.title, fit=round(result), missing=missed)
 
 
